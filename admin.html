@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — Drive</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="admin-layout">
+
+  <!-- ══════════════ SIDEBAR ══════════════ -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand">
+      <div class="logo-mark" style="width:24px;height:24px"></div>
+      <div>
+        <div style="font-family:var(--font-display);font-weight:600;letter-spacing:0.08em">DRIVE</div>
+        <div class="admin-tag">Admin</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebar-nav">
+      <a href="#" class="active" onclick="showSection('dashboard',this)">
+        <span class="icon">📊</span> Dashboard
+      </a>
+      <a href="#" onclick="showSection('cars',this)">
+        <span class="icon">🚗</span> Manage Cars
+      </a>
+      <a href="#" onclick="showSection('bookings',this)">
+        <span class="icon">📋</span> All Bookings
+      </a>
+      <a href="#" onclick="showSection('customers',this)">
+        <span class="icon">👥</span> Customers
+      </a>
+      <a href="#" onclick="showSection('payments',this)">
+        <span class="icon">💰</span> Payments
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-chip" id="admin-chip"></div>
+      <button class="btn btn-ghost btn-sm btn-full" style="margin-top:8px;justify-content:flex-start;gap:8px" onclick="Auth.logout()">
+        <span>←</span> Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- ══════════════ MAIN CONTENT ══════════════ -->
+  <main class="admin-main">
+
+    <!-- ── Dashboard Section ── -->
+    <div class="admin-section active" id="section-dashboard">
+      <div class="admin-page-header">
+        <div>
+          <div class="label">Overview</div>
+          <h2>Dashboard</h2>
+        </div>
+        <div class="text-sm text-muted" id="last-updated"></div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="stats-grid" id="admin-stats"></div>
+
+      <!-- Recent Bookings -->
+      <div style="margin-top:36px">
+        <div class="admin-page-header" style="margin-bottom:16px">
+          <h3>Recent Bookings</h3>
+          <button class="btn btn-ghost btn-sm" onclick="showSection('bookings', document.querySelector('[onclick*=bookings]'))">View All →</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Booking ID</th><th>Car</th><th>Customer</th>
+                <th>Dates</th><th>Amount</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recent-bookings-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ── Cars Section ── -->
+    <div class="admin-section" id="section-cars">
+      <div class="admin-page-header">
+        <div>
+          <div class="label">Fleet Management</div>
+          <h2>Manage Cars</h2>
+        </div>
+        <button class="btn btn-primary" onclick="openAddCar()">＋ Add Car</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Car</th><th>Category</th><th>Transmission</th>
+              <th>Fuel</th><th>Price/Day</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="cars-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+
+    <!-- ── Bookings Section ── -->
+    <div class="admin-section" id="section-bookings">
+      <div class="admin-page-header">
+        <div>
+          <div class="label">Reservation Management</div>
+          <h2>All Bookings</h2>
+        </div>
+        <div style="display:flex;gap:8px">
+          <select id="booking-status-filter" class="btn btn-outline" onchange="renderAdminBookings()" style="padding:8px 14px">
+            <option value="">All Statuses</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Car</th><th>Customer</th>
+              <th>Pickup</th><th>Return</th><th>Days</th>
+              <th>Amount</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="bookings-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+
+    <!-- ── Customers Section ── -->
+    <div class="admin-section" id="section-customers">
+      <div class="admin-page-header">
+        <div>
+          <div class="label">User Management</div>
+          <h2>Customers</h2>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th><th>Email</th><th>Phone</th>
+              <th>Role</th><th>Joined</th><th>Bookings</th><th>Total Spent</th>
+            </tr>
+          </thead>
+          <tbody id="customers-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+
+    <!-- ── Payments Section ── -->
+    <div class="admin-section" id="section-payments">
+      <div class="admin-page-header">
+        <div>
+          <div class="label">Financial Overview</div>
+          <h2>Payments</h2>
+        </div>
+      </div>
+
+      <!-- Payment Stats -->
+      <div class="stats-grid" id="payment-stats" style="margin-bottom:32px"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Booking ID</th><th>Customer</th><th>Car</th>
+              <th>Date</th><th>Method</th><th>Base</th><th>GST</th>
+              <th>Service</th><th>Total</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="payments-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="storage.js"></script>
+<script src="auth.js"></script>
+<script src="booking.js"></script>
+<script src="ui.js"></script>
+<script>
+/* ── Init ──────────────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', () => {
+  initSampleData();
+  if (!Auth.requireAdmin()) return;
+
+  // Admin chip
+  const session = DB.getSession();
+  const initials = session.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('admin-chip').innerHTML = `
+    <div class="avatar">${initials}</div>
+    <span>${session.name.split(' ')[0]}</span>
+  `;
+
+  document.getElementById('last-updated').textContent = 'Last updated: ' + new Date().toLocaleTimeString();
+
+  renderDashboard();
+  renderCarsTable();
+  renderAdminBookings();
+  renderCustomers();
+  renderPayments();
+});
+
+/* ── Section Navigation ─────────────────────────────────────── */
+function showSection(name, linkEl) {
+  document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+
+  document.getElementById('section-' + name).classList.add('active');
+  if (linkEl) linkEl.classList.add('active');
+  return false;
+}
+
+/* ── Dashboard ──────────────────────────────────────────────── */
+function renderDashboard() {
+  const bookings  = DB.getBookings();
+  const cars      = DB.getCars();
+  const users     = DB.getUsers().filter(u => u.role !== 'admin');
+  const revenue   = bookings.filter(b=>b.status!=='cancelled').reduce((s,b)=>s+(b.totalAmount||0),0);
+  const confirmed = bookings.filter(b=>b.status==='confirmed').length;
+
+  document.getElementById('admin-stats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-icon">💰</div>
+      <div class="stat-val" style="font-size:1.5rem">${fmtCur(revenue)}</div>
+      <div class="stat-label">Total Revenue</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📋</div>
+      <div class="stat-val">${bookings.length}</div>
+      <div class="stat-label">Total Bookings</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">✅</div>
+      <div class="stat-val">${confirmed}</div>
+      <div class="stat-label">Active Bookings</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🚗</div>
+      <div class="stat-val">${cars.filter(c=>c.available).length}</div>
+      <div class="stat-label">Available Cars</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">👥</div>
+      <div class="stat-val">${users.length}</div>
+      <div class="stat-label">Customers</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📊</div>
+      <div class="stat-val">${bookings.length > 0 ? fmtCur(Math.round(revenue/bookings.length)) : '—'}</div>
+      <div class="stat-label">Avg. Booking Value</div>
+    </div>
+  `;
+
+  // Recent 5 bookings
+  const recent = [...bookings].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,5);
+  const tbody  = document.getElementById('recent-bookings-table');
+  tbody.innerHTML = '';
+
+  if (recent.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:30px">No bookings yet</td></tr>';
+    return;
+  }
+
+  recent.forEach(b => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="font-mono" style="color:var(--accent)">${b.id}</td>
+      <td>${b.imageUrl} ${b.carName}</td>
+      <td>${b.userName}</td>
+      <td>${fmtDate(b.pickupDate)} → ${fmtDate(b.returnDate)}</td>
+      <td class="font-mono">${fmtCur(b.totalAmount)}</td>
+      <td><span class="badge ${Booking.statusColor(b.status)}">${b.status}</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ── Cars Table ─────────────────────────────────────────────── */
+function renderCarsTable() {
+  const cars  = DB.getCars();
+  const tbody = document.getElementById('cars-table');
+  tbody.innerHTML = '';
+
+  cars.forEach(car => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:1.5rem">${car.emoji}</span>
+          <div>
+            <div style="font-weight:500">${car.make} ${car.model}</div>
+            <div class="text-muted" style="font-size:0.78rem">${car.year} · ${car.color}</div>
+          </div>
+        </div>
+      </td>
+      <td>${car.category}</td>
+      <td>${car.transmission}</td>
+      <td>${car.fuel}</td>
+      <td class="font-mono">${fmtCur(car.pricePerDay)}</td>
+      <td><span class="badge ${car.available?'badge-available':'badge-booked'}">${car.available?'Available':'Unavailable'}</span></td>
+      <td>
+        <div class="td-actions">
+          <button class="btn btn-outline btn-sm" onclick="openEditCar('${car.id}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteCar('${car.id}')">Delete</button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  if (cars.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:30px">No cars in fleet. Add one!</td></tr>';
+  }
+}
+
+/* ── Add / Edit Car Modals ──────────────────────────────────── */
+function openAddCar() {
+  const modal = Modal.open(buildCarFormHTML());
+  modal.querySelector('#fm-submit').addEventListener('click', () => submitCarForm(null));
+}
+
+function openEditCar(carId) {
+  const car   = DB.getCarById(carId);
+  const modal = Modal.open(buildCarFormHTML(car));
+  modal.querySelector('#fm-submit').addEventListener('click', () => submitCarForm(carId));
+}
+
+function submitCarForm(existingId) {
+  const make         = document.getElementById('fm-make').value.trim();
+  const model        = document.getElementById('fm-model').value.trim();
+  const year         = parseInt(document.getElementById('fm-year').value);
+  const pricePerDay  = parseInt(document.getElementById('fm-price').value);
+  const category     = document.getElementById('fm-category').value;
+  const transmission = document.getElementById('fm-transmission').value;
+  const fuel         = document.getElementById('fm-fuel').value;
+  const seats        = parseInt(document.getElementById('fm-seats').value);
+  const mileage      = document.getElementById('fm-mileage').value.trim();
+  const color        = document.getElementById('fm-color').value.trim();
+  const emoji        = document.getElementById('fm-emoji').value.trim() || '🚗';
+  const description  = document.getElementById('fm-desc').value.trim();
+  const features     = document.getElementById('fm-features').value.split(',').map(f=>f.trim()).filter(Boolean);
+  const available    = document.getElementById('fm-available').value === 'true';
+
+  if (!make || !model) return Toast.error('Make and Model are required.');
+
+  const carData = {
+    id:           existingId || 'car_' + Date.now(),
+    make, model, year, pricePerDay, category,
+    transmission, fuel, seats, mileage, color,
+    emoji, description, features, available, imageUrl: ''
+  };
+
+  if (existingId) {
+    DB.updateCar(carData);
+    Toast.success('Car updated successfully.');
+  } else {
+    DB.addCar(carData);
+    Toast.success('Car added to fleet.');
+  }
+
+  Modal.close();
+  renderCarsTable();
+  renderDashboard();
+}
+
+function deleteCar(carId) {
+  const car = DB.getCarById(carId);
+  if (!confirm(`Delete ${car.make} ${car.model}? This cannot be undone.`)) return;
+  DB.deleteCar(carId);
+  Toast.info('Car removed from fleet.');
+  renderCarsTable();
+  renderDashboard();
+}
+
+/* ── Bookings Table ─────────────────────────────────────────── */
+function renderAdminBookings() {
+  const statusFilter = document.getElementById('booking-status-filter')?.value || '';
+  let bookings       = DB.getBookings().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+
+  if (statusFilter) bookings = bookings.filter(b=>b.status === statusFilter);
+
+  const tbody = document.getElementById('bookings-table');
+  tbody.innerHTML = '';
+
+  if (bookings.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:30px">No bookings found.</td></tr>';
+    return;
+  }
+
+  bookings.forEach(b => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="font-mono" style="color:var(--accent);font-size:0.78rem">${b.id}</td>
+      <td>${b.carEmoji} ${b.carName}</td>
+      <td>${b.userName}<div class="text-muted" style="font-size:0.75rem">${b.userEmail}</div></td>
+      <td>${fmtDate(b.pickupDate)}</td>
+      <td>${fmtDate(b.returnDate)}</td>
+      <td>${b.days}d</td>
+      <td class="font-mono">${fmtCur(b.totalAmount)}</td>
+      <td><span class="badge ${Booking.statusColor(b.status)}">${b.status}</span></td>
+      <td>
+        <div class="td-actions">
+          <button class="btn btn-outline btn-sm" onclick="viewAdminBooking('${b.id}')">View</button>
+          ${b.status==='confirmed' ? `<button class="btn btn-danger btn-sm" onclick="adminCancelBooking('${b.id}')">Cancel</button>` : ''}
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function viewAdminBooking(bookingId) {
+  const b = DB.getBookingById(bookingId);
+  if (!b) return;
+
+  const html = `
+    <div class="modal-header">
+      <h2>Booking Detail</h2>
+      <button class="modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="booking-summary">
+        <div class="booking-summary-row"><span class="key">Booking ID</span><span class="val font-mono" style="color:var(--accent)">${b.id}</span></div>
+        <div class="booking-summary-row"><span class="key">Status</span><span class="val"><span class="badge ${Booking.statusColor(b.status)}">${b.status}</span></span></div>
+        <div class="booking-summary-row"><span class="key">Customer</span><span class="val">${b.userName}</span></div>
+        <div class="booking-summary-row"><span class="key">Email</span><span class="val">${b.userEmail}</span></div>
+        <div class="booking-summary-row"><span class="key">Car</span><span class="val">${b.carEmoji} ${b.carName}</span></div>
+        <div class="booking-summary-row"><span class="key">Pickup</span><span class="val">${fmtDate(b.pickupDate)} ${b.pickupTime}</span></div>
+        <div class="booking-summary-row"><span class="key">Return</span><span class="val">${fmtDate(b.returnDate)} ${b.returnTime}</span></div>
+        <div class="booking-summary-row"><span class="key">Duration</span><span class="val">${b.days} days</span></div>
+        <div class="booking-summary-row"><span class="key">Base Fare</span><span class="val">${fmtCur(b.baseFare)}</span></div>
+        <div class="booking-summary-row"><span class="key">GST</span><span class="val">${fmtCur(b.gst)}</span></div>
+        <div class="booking-summary-row"><span class="key">Service Fee</span><span class="val">${fmtCur(b.serviceFee)}</span></div>
+        <div class="booking-summary-row"><span class="key">Total</span><span class="val" style="color:var(--accent)">${fmtCur(b.totalAmount)}</span></div>
+        <div class="booking-summary-row"><span class="key">Payment</span><span class="val">${b.paymentMethod.toUpperCase()} ${b.cardLast4?'···'+b.cardLast4:''}</span></div>
+        <div class="booking-summary-row"><span class="key">Created</span><span class="val">${fmtDate(b.createdAt)}</span></div>
+      </div>
+      ${b.status==='confirmed' ? `<button class="btn btn-danger btn-full" onclick="adminCancelBooking('${b.id}');Modal.close()">Cancel Booking</button>` : ''}
+    </div>
+  `;
+  Modal.open(html);
+}
+
+function adminCancelBooking(bookingId) {
+  if (!confirm('Cancel this booking?')) return;
+  DB.cancelBooking(bookingId);
+  Toast.info('Booking cancelled by admin.');
+  renderAdminBookings();
+  renderDashboard();
+}
+
+/* ── Customers Table ─────────────────────────────────────────── */
+function renderCustomers() {
+  const users  = DB.getUsers().filter(u => u.role !== 'admin');
+  const tbody  = document.getElementById('customers-table');
+  tbody.innerHTML = '';
+
+  if (users.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:30px">No customers yet.</td></tr>';
+    return;
+  }
+
+  users.forEach(u => {
+    const userBookings = DB.getBookingsByUser(u.id);
+    const totalSpent   = userBookings.filter(b=>b.status!=='cancelled').reduce((s,b)=>s+(b.totalAmount||0),0);
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar" style="background:var(--accent);color:var(--bg);border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700">
+            ${u.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2)}
+          </div>
+          ${u.name}
+        </div>
+      </td>
+      <td>${u.email}</td>
+      <td>${u.phone || '—'}</td>
+      <td><span class="badge badge-available">${u.role}</span></td>
+      <td>${fmtDate(u.joinedAt)}</td>
+      <td>${userBookings.length}</td>
+      <td class="font-mono">${fmtCur(totalSpent)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ── Payments Table ──────────────────────────────────────────── */
+function renderPayments() {
+  const bookings = DB.getBookings().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  const paid     = bookings.filter(b=>b.status!=='cancelled');
+  const revenue  = paid.reduce((s,b)=>s+(b.totalAmount||0),0);
+  const gstTotal = paid.reduce((s,b)=>s+(b.gst||0),0);
+
+  // Stats
+  document.getElementById('payment-stats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-icon">💰</div>
+      <div class="stat-val" style="font-size:1.4rem">${fmtCur(revenue)}</div>
+      <div class="stat-label">Gross Revenue</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🏛️</div>
+      <div class="stat-val" style="font-size:1.4rem">${fmtCur(gstTotal)}</div>
+      <div class="stat-label">GST Collected</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">💳</div>
+      <div class="stat-val">${bookings.filter(b=>b.paymentMethod==='card').length}</div>
+      <div class="stat-label">Card Payments</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📱</div>
+      <div class="stat-val">${bookings.filter(b=>b.paymentMethod==='upi').length}</div>
+      <div class="stat-label">UPI Payments</div>
+    </div>
+  `;
+
+  const tbody = document.getElementById('payments-table');
+  tbody.innerHTML = '';
+
+  if (bookings.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:30px">No payment records.</td></tr>';
+    return;
+  }
+
+  bookings.forEach(b => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="font-mono" style="color:var(--accent);font-size:0.78rem">${b.id}</td>
+      <td>${b.userName}</td>
+      <td>${b.carEmoji} ${b.carName}</td>
+      <td>${fmtDate(b.createdAt)}</td>
+      <td>${b.paymentMethod.toUpperCase()} ${b.cardLast4?'···'+b.cardLast4:''}</td>
+      <td class="font-mono">${fmtCur(b.baseFare)}</td>
+      <td class="font-mono">${fmtCur(b.gst)}</td>
+      <td class="font-mono">${fmtCur(b.serviceFee)}</td>
+      <td class="font-mono" style="color:var(--accent)">${fmtCur(b.totalAmount)}</td>
+      <td>
+        <span class="badge ${b.status==='cancelled'?'badge-cancelled':'badge-paid'}">
+          ${b.status==='cancelled' ? 'Refunded' : 'Paid'}
+        </span>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+</script>
+</body>
+</html>

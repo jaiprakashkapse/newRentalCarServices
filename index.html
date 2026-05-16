@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drive — Premium Car Rentals</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ══════════════ NAVIGATION ══════════════ -->
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="logo-mark"></div>
+    <span>DRIVE</span>
+  </div>
+  <div class="nav-links">
+    <a href="index.html" class="active">Fleet</a>
+    <a href="bookings.html">My Bookings</a>
+    <a href="profile.html">Profile</a>
+  </div>
+  <div class="nav-actions" id="nav-actions"></div>
+</nav>
+
+<!-- ══════════════ HERO ══════════════ -->
+<section class="hero" id="hero-section">
+  <div>
+    <div class="hero-badge">⭐ India's Premium Car Rental</div>
+    <h1>Drive in <em style="font-style:italic;color:var(--accent)">Style,</em><br>Arrive in Comfort</h1>
+    <p>Choose from our curated fleet of luxury sedans, powerful SUVs and fuel-efficient hatchbacks. Fully insured, GPS-equipped, doorstep delivery.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn btn-primary btn-lg" onclick="document.getElementById('fleet').scrollIntoView({behavior:'smooth'})">
+        Browse Fleet →
+      </button>
+      <a href="register.html" class="btn btn-outline btn-lg" id="hero-cta">Create Account</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="hero-stat-num" id="stat-cars">8</div>
+        <div class="hero-stat-label">Cars Available</div>
+      </div>
+      <div>
+        <div class="hero-stat-num" id="stat-bookings">0</div>
+        <div class="hero-stat-label">Total Bookings</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">100%</div>
+        <div class="hero-stat-label">Satisfaction</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div style="font-size:8rem;display:flex;justify-content:center;height:100%;gap:8px" class="slide active">
+      <img src="safari.avif" alt="safari"/>
+    </div>
+    <div style="font-size:8rem;display:flex;justify-content:center;height:100%;gap:8px" class="slide">
+      <img src="slavia.avif" alt="slavia"/>
+    </div>
+    <div style="font-size:8rem;display:flex;justify-content:center;height:100%;gap:8px" class="slide">
+      <img src="3xo.avif" alt="scroio"/>
+    </div>
+    <div style="font-size:8rem;display:flex;justify-content:center;height:100%;gap:8px" class="slide">
+      <img src="ertiga.avif" alt="scroio"/>
+    </div>
+    <!-- Decorative lines -->
+    <div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--accent),transparent)"></div>
+  </div>
+</section>
+
+<!-- ══════════════ SEARCH ══════════════ -->
+<div class="search-section">
+  <div class="search-bar">
+    <div class="form-group" style="flex:2">
+      <label>Search Cars</label>
+      <input type="text" id="search-input" placeholder="BMW, SUV, Automatic…" oninput="filterCars()">
+    </div>
+    <div class="form-group">
+      <label>Category</label>
+      <select id="filter-category" onchange="filterCars()">
+        <option value="">All Categories</option>
+        <option value="Luxury">Luxury</option>
+        <option value="SUV">SUV</option>
+        <option value="Sedan">Sedan</option>
+        <option value="Hatchback">Hatchback</option>
+        <option value="MUV">MUV</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Transmission</label>
+      <select id="filter-transmission" onchange="filterCars()">
+        <option value="">All</option>
+        <option value="Automatic">Automatic</option>
+        <option value="Manual">Manual</option>
+        <option value="CVT">CVT</option>
+        <option value="AMT">AMT</option>
+        <option value="DCT">DCT</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Max Price / Day</label>
+      <select id="filter-price" onchange="filterCars()">
+        <option value="">Any Price</option>
+        <option value="1000">Under ₹1,000</option>
+        <option value="2000">Under ₹2,000</option>
+        <option value="3000">Under ₹3,000</option>
+        <option value="5000">Under ₹5,000</option>
+      </select>
+    </div>
+    <button class="btn btn-outline" onclick="clearFilters()">Clear</button>
+  </div>
+</div>
+
+<!-- ══════════════ FLEET GRID ══════════════ -->
+<main id="fleet" class="cars-section">
+  <div class="section-header">
+    <div>
+      <h2>Available Fleet</h2>
+      <p class="text-muted text-sm mt-4" id="cars-count"></p>
+    </div>
+    <div class="filter-bar" id="filter-bar"></div>
+  </div>
+  <div class="cars-grid" id="cars-grid"></div>
+</main>
+
+
+<!-- ══════════════ CAR DETAIL MODAL ══════════════ -->
+<!-- Injected by JS -->
+
+
+<!-- ══════════════ BOOKING MODAL ══════════════ -->
+<!-- Injected by JS -->
+
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<footer style="border-top:1px solid var(--border);padding:32px 40px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;color:var(--muted);font-size:0.82rem">
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="logo-mark" style="width:20px;height:20px"></div>
+    <span style="font-family:var(--font-display);color:var(--text)">DRIVE</span>
+    <span>© 2024 Drive Car Rentals</span>
+  </div>
+  <div style="display:flex;gap:24px">
+    <span>📍 Pune, Maharashtra</span>
+    <span>📞 +91 98765 43210</span>
+    <span>✉️ hello@drive.co.in</span>
+  </div>
+</footer>
+
+
+<!-- ══════════════ SCRIPTS ══════════════ -->
+<script src="storage.js"></script>
+<script src="auth.js"></script>
+<script src="booking.js"></script>
+<script src="ui.js"></script>
+<script>
+/* ── Initialization ─────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', () => {
+  initSampleData();   // Seed DB on first visit
+  updateNav();        // Show login/logout based on session
+
+  // Update hero stats
+  document.getElementById('stat-cars').textContent = DB.getCars().filter(c=>c.available).length;
+  document.getElementById('stat-bookings').textContent = DB.getBookings().length;
+
+  // Hide "Create Account" CTA if already logged in
+  if (DB.isLoggedIn()) {
+    const cta = document.getElementById('hero-cta');
+    if (cta) { cta.href = 'bookings.html'; cta.textContent = 'My Bookings →'; }
+  }
+
+  renderFleet();
+});
+
+/* ── Render Car Grid ────────────────────────────────────────── */
+let allCars = [];
+
+function renderFleet(filtered = null) {
+  allCars = DB.getCars();
+  const cars  = filtered !== null ? filtered : allCars;
+  const grid  = document.getElementById('cars-grid');
+  const count = document.getElementById('cars-count');
+
+  grid.innerHTML = '';
+  count.textContent = `${cars.length} car${cars.length !== 1 ? 's' : ''} found`;
+
+  if (cars.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state" style="grid-column:1/-1">
+        <div class="empty-icon">🔍</div>
+        <h3>No cars match your filters</h3>
+        <p>Try adjusting your search or clearing filters</p>
+        <button class="btn btn-outline" onclick="clearFilters()">Clear Filters</button>
+      </div>`;
+    return;
+  }
+
+  cars.forEach(car => {
+    const card = renderCarCard(car, openCarDetail);
+    grid.appendChild(card);
+  });
+}
+
+/* ── Filter Logic ───────────────────────────────────────────── */
+function filterCars() {
+  const q     = document.getElementById('search-input').value.toLowerCase();
+  const cat   = document.getElementById('filter-category').value;
+  const trans = document.getElementById('filter-transmission').value;
+  const price = document.getElementById('filter-price').value;
+
+  const filtered = DB.getCars().filter(car => {
+    const matchQ   = !q || `${car.make} ${car.model} ${car.category} ${car.transmission}`.toLowerCase().includes(q);
+    const matchCat = !cat   || car.category === cat;
+    const matchT   = !trans || car.transmission === trans;
+    const matchP   = !price || car.pricePerDay <= parseInt(price);
+    return matchQ && matchCat && matchT && matchP;
+  });
+
+  renderFleet(filtered);
+}
+
+function clearFilters() {
+  document.getElementById('search-input').value = '';
+  document.getElementById('filter-category').value = '';
+  document.getElementById('filter-transmission').value = '';
+  document.getElementById('filter-price').value = '';
+  renderFleet();
+}
+
+
+/* ── Car Detail Modal ───────────────────────────────────────── */
+function openCarDetail(car) {
+  const session  = DB.getSession();
+  const price    = fmtCur(car.pricePerDay);
+  const features = (car.features || []).map(f => `<div class="car-feature">✓ ${f}</div>`).join('');
+
+  const html = `
+    <div class="modal-header">
+      <h2>${car.make} ${car.model}</h2>
+      <button class="modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="car-detail-hero">${car.emoji || '🚗'}</div>
+
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+        <div>
+          <div class="label">${car.year} · ${car.category} · ${car.color}</div>
+          <div class="car-price" style="font-size:1.5rem;margin-top:6px">${price} <span>/ day</span></div>
+        </div>
+        <span class="badge ${car.available ? 'badge-available' : 'badge-booked'}">
+          ${car.available ? '● Available' : '● Unavailable'}
+        </span>
+      </div>
+
+      <p style="color:var(--muted);font-size:0.88rem;line-height:1.7">${car.description}</p>
+
+      <div class="divider"></div>
+
+      <div class="label" style="margin-bottom:10px">Specifications</div>
+      <div class="car-card-meta" style="flex-wrap:wrap;gap:16px">
+        <span>🪑 ${car.seats} Seats</span>
+        <span>⚙️ ${car.transmission}</span>
+        <span>⛽ ${car.fuel}</span>
+        <span>📊 ${car.mileage}</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="label" style="margin-bottom:10px">Features & Amenities</div>
+      <div class="car-features-grid">${features}</div>
+
+      <div class="divider"></div>
+
+      ${car.available ? `
+        <button class="btn btn-primary btn-full btn-lg" onclick="openBookingFlow('${car.id}')">
+          Book This Car →
+        </button>
+      ` : `
+        <button class="btn btn-full btn-lg" disabled>Not Available</button>
+      `}
+    </div>
+  `;
+
+  Modal.open(html);
+}
+
+
+/* ── Booking Flow ───────────────────────────────────────────── */
+function openBookingFlow(carId) {
+  const session = DB.getSession();
+  if (!session) {
+    Modal.close();
+    Toast.info('Please sign in to book a car.');
+    setTimeout(() => window.location.href = 'login.html', 1200);
+    return;
+  }
+
+  const car = DB.getCarById(carId);
+  const today = new Date().toISOString().split('T')[0];
+  const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+
+  const html = `
+    <div class="modal-header">
+      <h2>Book ${car.emoji} ${car.make} ${car.model}</h2>
+      <button class="modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Step 1: Date Selection -->
+      <div class="payment-step active" id="step-dates">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Pickup Date</label>
+            <input type="date" id="bk-pickup-date" min="${today}" value="${today}" oninput="updatePriceSummary('${carId}')">
+          </div>
+          <div class="form-group">
+            <label>Pickup Time</label>
+            <select id="bk-pickup-time">
+              ${generateTimeOptions('10:00')}
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Return Date</label>
+            <input type="date" id="bk-return-date" min="${tomorrow}" value="${tomorrow}" oninput="updatePriceSummary('${carId}')">
+          </div>
+          <div class="form-group">
+            <label>Return Time</label>
+            <select id="bk-return-time">
+              ${generateTimeOptions('10:00')}
+            </select>
+          </div>
+        </div>
+
+        <!-- Price Summary -->
+        <div class="booking-summary" id="price-summary">
+          <div class="booking-summary-row">
+            <span class="key">Vehicle</span>
+            <span class="val">${car.make} ${car.model}</span>
+          </div>
+          <div class="booking-summary-row">
+            <span class="key">Rate</span>
+            <span class="val">${fmtCur(car.pricePerDay)} / day</span>
+          </div>
+          <div class="booking-summary-row">
+            <span class="key">Duration</span>
+            <span class="val" id="sum-days">1 day</span>
+          </div>
+          <div class="booking-summary-row">
+            <span class="key">Base Fare</span>
+            <span class="val" id="sum-base">${fmtCur(car.pricePerDay)}</span>
+          </div>
+          <div class="booking-summary-row">
+            <span class="key">GST (18%)</span>
+            <span class="val" id="sum-gst">—</span>
+          </div>
+          <div class="booking-summary-row">
+            <span class="key">Service Fee</span>
+            <span class="val">₹200</span>
+          </div>
+          <div class="booking-summary-row">
+            <span class="key" style="font-weight:600">Total</span>
+            <span class="val accent" id="sum-total" style="color:var(--accent);font-size:1rem">—</span>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-full" onclick="goToPayment('${carId}')">
+          Proceed to Payment →
+        </button>
+      </div>
+
+      <!-- Step 2: Payment -->
+      <div class="payment-step" id="step-payment">
+        <div class="label" style="margin-bottom:16px">Payment Method</div>
+
+        <div style="display:flex;gap:10px;margin-bottom:20px">
+          <button class="btn btn-outline pay-tab active" data-method="card" onclick="selectPayMethod(this,'card')">💳 Card</button>
+          <button class="btn btn-outline pay-tab" data-method="upi"  onclick="selectPayMethod(this,'upi')">📱 UPI</button>
+          <button class="btn btn-outline pay-tab" data-method="cash" onclick="selectPayMethod(this,'cash')">💵 Cash</button>
+        </div>
+
+        <!-- Card Form -->
+        <div id="pay-card-form">
+          <div class="form-group">
+            <label>Card Number</label>
+            <input type="text" id="pay-card-num" placeholder="1234 5678 9012 3456" maxlength="19"
+              oninput="this.value=this.value.replace(/\D/g,'').replace(/(.{4})/g,'$1 ').trim()">
+            <div class="payment-icons">
+              <div class="payment-icon">VISA</div>
+              <div class="payment-icon">MC</div>
+              <div class="payment-icon">AMEX</div>
+              <div class="payment-icon">RuPay</div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Expiry</label>
+              <input type="text" id="pay-expiry" placeholder="MM/YY" maxlength="5"
+                oninput="formatExpiry(this)">
+            </div>
+            <div class="form-group">
+              <label>CVV</label>
+              <input type="password" id="pay-cvv" placeholder="•••" maxlength="4">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Name on Card</label>
+            <input type="text" id="pay-name" placeholder="${session.name}">
+          </div>
+        </div>
+
+        <!-- UPI Form -->
+        <div id="pay-upi-form" class="hidden">
+          <div class="form-group">
+            <label>UPI ID</label>
+            <input type="text" id="pay-upi-id" placeholder="name@upi">
+          </div>
+          <p class="text-sm text-muted mt-8">A payment request will be sent to your UPI app.</p>
+        </div>
+
+        <!-- Cash Form -->
+        <div id="pay-cash-form" class="hidden">
+          <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:20px;text-align:center">
+            <div style="font-size:2rem;margin-bottom:8px">💵</div>
+            <p style="font-size:0.88rem;color:var(--muted)">Pay in cash at pickup. A booking confirmation will be emailed to you.</p>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="booking-summary" style="margin-bottom:20px">
+          <div class="booking-summary-row">
+            <span class="key" style="font-weight:600">Amount to Pay</span>
+            <span class="val accent" id="pay-total" style="color:var(--accent);font-size:1.1rem">—</span>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-outline" onclick="goBackToDates()">← Back</button>
+          <button class="btn btn-primary" style="flex:1" onclick="confirmPayment('${carId}')">
+            Confirm & Pay 🔒
+          </button>
+        </div>
+      </div>
+
+    </div>
+  `;
+
+  Modal.open(html);
+  updatePriceSummary(carId);
+}
+
+/* ── Time Options Generator ─────────────────────────────────── */
+function generateTimeOptions(selected = '10:00') {
+  let html = '';
+  for (let h = 0; h < 24; h++) {
+    for (let m of [0, 30]) {
+      const val = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+      html += `<option value="${val}" ${val===selected?'selected':''}>${val}</option>`;
+    }
+  }
+  return html;
+}
+
+/* ── Price Summary Update ───────────────────────────────────── */
+function updatePriceSummary(carId) {
+  const car       = DB.getCarById(carId);
+  const pickDate  = document.getElementById('bk-pickup-date')?.value;
+  const retDate   = document.getElementById('bk-return-date')?.value;
+  if (!pickDate || !retDate || pickDate >= retDate) return;
+
+  const p = Booking.calculatePrice(car.pricePerDay, pickDate, retDate);
+
+  document.getElementById('sum-days').textContent  = `${p.days} day${p.days>1?'s':''}`;
+  document.getElementById('sum-base').textContent  = fmtCur(p.baseFare);
+  document.getElementById('sum-gst').textContent   = fmtCur(p.gst);
+  document.getElementById('sum-total').textContent = fmtCur(p.total);
+
+  // Also update payment step total if visible
+  const payTotal = document.getElementById('pay-total');
+  if (payTotal) payTotal.textContent = fmtCur(p.total);
+}
+
+/* ── Navigation Between Steps ───────────────────────────────── */
+function goToPayment(carId) {
+  const pickDate = document.getElementById('bk-pickup-date').value;
+  const retDate  = document.getElementById('bk-return-date').value;
+
+  if (!pickDate || !retDate) return Toast.error('Please select dates.');
+  if (pickDate >= retDate)   return Toast.error('Return date must be after pickup date.');
+
+  // Availability check
+  if (!Booking.isAvailable(carId, pickDate, retDate)) {
+    return Toast.error('Car not available for these dates. Please choose different dates.');
+  }
+
+  const car = DB.getCarById(carId);
+  const p   = Booking.calculatePrice(car.pricePerDay, pickDate, retDate);
+
+  document.getElementById('pay-total').textContent = fmtCur(p.total);
+  document.getElementById('step-dates').classList.remove('active');
+  document.getElementById('step-payment').classList.add('active');
+}
+
+function goBackToDates() {
+  document.getElementById('step-payment').classList.remove('active');
+  document.getElementById('step-dates').classList.add('active');
+}
+
+/* ── Payment Method Tabs ─────────────────────────────────────── */
+function selectPayMethod(btn, method) {
+  document.querySelectorAll('.pay-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  document.getElementById('pay-card-form').classList.toggle('hidden', method !== 'card');
+  document.getElementById('pay-upi-form').classList.toggle('hidden',  method !== 'upi');
+  document.getElementById('pay-cash-form').classList.toggle('hidden', method !== 'cash');
+}
+
+/* ── Card Expiry Formatter ───────────────────────────────────── */
+function formatExpiry(input) {
+  let v = input.value.replace(/\D/g, '').slice(0, 4);
+  if (v.length >= 3) v = v.slice(0,2) + '/' + v.slice(2);
+  input.value = v;
+}
+
+/* ── Confirm & Pay ───────────────────────────────────────────── */
+function confirmPayment(carId) {
+  const session    = DB.getSession();
+  const pickupDate = document.getElementById('bk-pickup-date').value;
+  const returnDate = document.getElementById('bk-return-date').value;
+  const pickupTime = document.getElementById('bk-pickup-time').value;
+  const returnTime = document.getElementById('bk-return-time').value;
+
+  // Determine active method
+  const activeTab  = document.querySelector('.pay-tab.active');
+  const method     = activeTab?.dataset.method || 'card';
+
+  // Card validation
+  if (method === 'card') {
+    const num  = document.getElementById('pay-card-num').value.replace(/\s/g,'');
+    const exp  = document.getElementById('pay-expiry').value;
+    const cvv  = document.getElementById('pay-cvv').value;
+    if (num.length < 16) return Toast.error('Enter a valid 16-digit card number.');
+    if (!exp.match(/^\d{2}\/\d{2}$/)) return Toast.error('Enter a valid expiry date.');
+    if (cvv.length < 3) return Toast.error('Enter a valid CVV.');
+  }
+
+  if (method === 'upi') {
+    const upi = document.getElementById('pay-upi-id').value;
+    if (!upi.includes('@')) return Toast.error('Enter a valid UPI ID (e.g. name@upi).');
+  }
+
+  // Get card last 4
+  const cardNum  = document.getElementById('pay-card-num')?.value.replace(/\s/g,'');
+  const cardLast4 = method === 'card' && cardNum ? cardNum.slice(-4) : null;
+
+  // Create booking
+  const result = Booking.create({
+    carId, userId: session.id,
+    pickupDate, returnDate, pickupTime, returnTime,
+    paymentMethod: method, cardLast4
+  });
+
+  if (!result.ok) return Toast.error(result.msg);
+
+  Modal.close();
+  Toast.success('🎉 Booking confirmed! Booking ID: ' + result.booking.id);
+
+  // Refresh stats
+  document.getElementById('stat-bookings').textContent = DB.getBookings().length;
+}
+
+let slideIndex = 0;
+const slides = document.querySelectorAll(".slide");
+
+function showSlides() {
+
+  // hide all slides
+  slides.forEach(slide => {
+    slide.classList.remove("active");
+  });
+
+  // next slide
+  slideIndex++;
+
+  // restart
+  if (slideIndex >= slides.length) {
+    slideIndex = 0;
+  }
+
+  // show current
+  slides[slideIndex].classList.add("active");
+}
+
+// auto change every 2 sec
+setInterval(showSlides, 1500);
+</script>
+</body>
+</html>

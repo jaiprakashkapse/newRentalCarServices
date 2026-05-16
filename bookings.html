@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Bookings — Drive</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="logo-mark"></div>
+    <span>DRIVE</span>
+  </div>
+  <div class="nav-links">
+    <a href="index.html">Fleet</a>
+    <a href="bookings.html" class="active">My Bookings</a>
+    <a href="profile.html">Profile</a>
+  </div>
+  <div class="nav-actions" id="nav-actions"></div>
+</nav>
+
+<main class="bookings-page">
+
+  <div style="margin-bottom:32px">
+    <div class="label">Your Account</div>
+    <h2 style="margin-top:6px">Booking History</h2>
+    <p class="text-muted text-sm mt-4">All your past and upcoming rentals</p>
+  </div>
+
+  <!-- Summary Stats -->
+  <div class="stats-grid" id="booking-stats" style="margin-bottom:36px"></div>
+
+  <!-- Filter Tabs -->
+  <div class="filter-bar" style="margin-bottom:24px">
+    <button class="filter-chip active" onclick="filterBookings('all', this)">All</button>
+    <button class="filter-chip" onclick="filterBookings('confirmed', this)">Confirmed</button>
+    <button class="filter-chip" onclick="filterBookings('cancelled', this)">Cancelled</button>
+    <button class="filter-chip" onclick="filterBookings('completed', this)">Completed</button>
+  </div>
+
+  <!-- Bookings List -->
+  <div id="bookings-list"></div>
+
+</main>
+
+<div id="toast-container"></div>
+
+<script src="storage.js"></script>
+<script src="auth.js"></script>
+<script src="booking.js"></script>
+<script src="ui.js"></script>
+<script>
+let currentFilter = 'all';
+
+document.addEventListener('DOMContentLoaded', () => {
+  initSampleData();
+  if (!Auth.requireLogin()) return;
+  updateNav();
+  renderStats();
+  renderBookings('all');
+});
+
+/* ── Stats Cards ─────────────────────────────────────────────── */
+function renderStats() {
+  const session  = DB.getSession();
+  const bookings = DB.getBookingsByUser(session.id);
+  const total    = bookings.reduce((s, b) => s + (b.totalAmount || 0), 0);
+  const active   = bookings.filter(b => b.status === 'confirmed').length;
+
+  const statsEl = document.getElementById('booking-stats');
+  statsEl.innerHTML = `
+    <div class="stat-card">
+      <div class="stat-icon">🚗</div>
+      <div class="stat-val">${bookings.length}</div>
+      <div class="stat-label">Total Bookings</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">✅</div>
+      <div class="stat-val">${active}</div>
+      <div class="stat-label">Active Bookings</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">💰</div>
+      <div class="stat-val" style="font-size:1.4rem">${fmtCur(total)}</div>
+      <div class="stat-label">Total Spent</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📅</div>
+      <div class="stat-val">${bookings.reduce((s,b) => s + (b.days||0), 0)}</div>
+      <div class="stat-label">Days Rented</div>
+    </div>
+  `;
+}
+
+/* ── Render Booking Cards ────────────────────────────────────── */
+function renderBookings(filter) {
+  const session  = DB.getSession();
+  const list     = document.getElementById('bookings-list');
+  let   bookings = DB.getBookingsByUser(session.id);
+
+  // Sort newest first
+  bookings.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  if (filter !== 'all') {
+    bookings = bookings.filter(b => b.status === filter);
+  }
+
+  list.innerHTML = '';
+
+  if (bookings.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h3>${filter === 'all' ? 'No bookings yet' : 'No ' + filter + ' bookings'}</h3>
+        <p>${filter === 'all' ? 'Browse our fleet and make your first booking!' : 'Nothing to show for this filter.'}</p>
+        <a href="index.html" class="btn btn-primary">Browse Fleet →</a>
+      </div>`;
+    return;
+  }
+
+  bookings.forEach(booking => {
+    const card = document.createElement('div');
+    card.className = 'booking-card';
+
+    const canCancel = booking.status === 'confirmed';
+
+    card.innerHTML = `
+      <div class="booking-car-thumb">${booking.carEmoji || '🚗'}</div>
+
+      <div class="booking-info">
+        <h3>${booking.carName}</h3>
+        <div class="meta">
+          Booking ID: <span class="font-mono" style="color:var(--accent)">${booking.id}</span>
+          &nbsp;·&nbsp;
+          <span class="badge ${Booking.statusColor(booking.status)}">${booking.status}</span>
+        </div>
+        <div class="dates">
+          📅 ${fmtDate(booking.pickupDate)} ${booking.pickupTime}
+          &nbsp;→&nbsp;
+          ${fmtDate(booking.returnDate)} ${booking.returnTime}
+          &nbsp;(${booking.days} day${booking.days>1?'s':''})
+        </div>
+        <div class="meta" style="margin-top:6px">
+          💳 ${booking.paymentMethod.toUpperCase()}
+          ${booking.cardLast4 ? '···' + booking.cardLast4 : ''}
+          &nbsp;·&nbsp; Paid on ${fmtDate(booking.createdAt)}
+        </div>
+      </div>
+
+      <div class="booking-right">
+        <div class="booking-amount">${fmtCur(booking.totalAmount)}</div>
+        <div class="badge badge-paid" style="margin-bottom:12px">Paid</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn btn-outline btn-sm" onclick="viewDetails('${booking.id}')">Details</button>
+          ${canCancel ? `<button class="btn btn-danger btn-sm" onclick="cancelBooking('${booking.id}')">Cancel</button>` : ''}
+        </div>
+      </div>
+    `;
+
+    list.appendChild(card);
+  });
+}
+
+/* ── Filter ────────────────────────────────────────────────── */
+function filterBookings(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderBookings(filter);
+}
+
+/* ── View Details Modal ─────────────────────────────────────── */
+function viewDetails(bookingId) {
+  const b = DB.getBookingById(bookingId);
+  if (!b) return;
+
+  const html = `
+    <div class="modal-header">
+      <h2>${b.carEmoji} ${b.carName}</h2>
+      <button class="modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="booking-summary">
+        <div class="booking-summary-row">
+          <span class="key">Booking ID</span>
+          <span class="val font-mono" style="color:var(--accent)">${b.id}</span>
+        </div>
+        <div class="booking-summary-row">
+          <span class="key">Status</span>
+          <span class="val"><span class="badge ${Booking.statusColor(b.status)}">${b.status}</span></span>
+        </div>
+        <div class="booking-summary-row">
+          <span class="key">Pickup</span>
+          <span class="val">${fmtDate(b.pickupDate)} at ${b.pickupTime}</span>
+        </div>
+        <div class="booking-summary-row">
+          <span class="key">Return</span>
+          <span class="val">${fmtDate(b.returnDate)} at ${b.returnTime}</span>
+        </div>
+        <div class="booking-summary-row">
+          <span class="key">Duration</span>
+          <span class="val">${b.days} day${b.days>1?'s':''}</span>
+        </div>
+        <div class="divider" style="margin:0"></div>
+        <div class="booking-summary-row">
+          <span class="key">Base Fare</span>
+          <span class="val">${fmtCur(b.baseFare)}</span>
+        </div>
+        <div class="booking-summary-row">
+          <span class="key">GST (18%)</span>
+          <span class="val">${fmtCur(b.gst)}</span>
+        </div>
+        <div class="booking-summary-row">
+          <span class="key">Service Fee</span>
+          <span class="val">${fmtCur(b.serviceFee)}</span>
+        </div>
+        <div class="booking-summary-row">
+          <span class="key" style="font-weight:600">Total Paid</span>
+          <span class="val accent" style="color:var(--accent);font-size:1rem">${fmtCur(b.totalAmount)}</span>
+        </div>
+        <div class="divider" style="margin:0"></div>
+        <div class="booking-summary-row">
+          <span class="key">Payment Method</span>
+          <span class="val">${b.paymentMethod.toUpperCase()} ${b.cardLast4 ? '···' + b.cardLast4 : ''}</span>
+        </div>
+        <div class="booking-summary-row">
+          <span class="key">Booked On</span>
+          <span class="val">${fmtDate(b.createdAt)}</span>
+        </div>
+      </div>
+
+      ${b.status === 'confirmed' ? `
+        <button class="btn btn-danger btn-full" onclick="cancelBooking('${b.id}');Modal.close()">
+          Cancel This Booking
+        </button>
+      ` : ''}
+    </div>
+  `;
+
+  Modal.open(html);
+}
+
+/* ── Cancel Booking ─────────────────────────────────────────── */
+function cancelBooking(bookingId) {
+  if (!confirm('Are you sure you want to cancel this booking? This action cannot be undone.')) return;
+
+  const session = DB.getSession();
+  const result  = Booking.cancel(bookingId, session.id);
+
+  if (!result.ok) return Toast.error(result.msg);
+
+  Toast.info('Booking cancelled. Refund will be processed in 5-7 business days.');
+  renderStats();
+  renderBookings(currentFilter);
+}
+</script>
+</body>
+</html>
